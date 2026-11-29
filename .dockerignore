@@ -1,0 +1,22 @@
+# Bloqueia qualquer segredo, ambiente local ou artefato sensível no build Docker
+**/.env
+**/.env.*
+**/.git
+.github/
+backend-etl/collectors/
+backend-etl/scheduler/
+backend-etl/tests/
+**/node_modules
+**/.next
+**/__pycache__
+**/.venv
+**/*.log
+database/raw_cache/
+database/backups/
+database/sanitized_uploads/
+database/*.db-shm
+database/*.db-wal
+database/*.db-journal
+scripts/bin/
+scripts/ultima_url_online.txt
+

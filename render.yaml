@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: portalegsp
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: HOSTNAME
+        value: "0.0.0.0"
+      - key: HF_SPACES_MODE
+        value: "false"
+      - key: DISABLE_ACCESS_LOGS
+        value: "true"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: ELOSYS_DB_PATH
+        value: /app/database/embu_guacu.db
+      - key: WHISTLEBLOWER_UPLOAD_DIR
+        value: /app/database/sanitized_uploads
+      - key: PYTHON_BIN
+        value: /opt/scrubber-venv/bin/python
+
+

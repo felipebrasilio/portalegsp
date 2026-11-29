@@ -1,0 +1,12 @@
+# ==============================================================================
+# CRONTAB DE PRODUÇÃO (VPS LINUX / DOCKER) - PORTAL TRANSPARÊNCIA EMBU-GUAÇU/SP
+# Executa varredura automática todos os dias às 00:00 BRT (03:00 UTC)
+# ==============================================================================
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Coleta diária automática à meia-noite (TSE + Câmara SAPL + Transferegov + PNCP + TCE-SP + QSA RFB + Red Flags)
+0 3 * * * cd /app/backend-etl && /usr/local/bin/python -u scheduler/run_pipeline.py --trigger midnight_auto --db-path /data/database/embu_guacu.db >> /var/log/eg_etl.log 2>&1
+
+# Backup semanal compactado do banco SQLite aos domingos às 04:00 UTC
+0 4 * * 0 sqlite3 /data/database/embu_guacu.db ".backup '/data/database/backups/embu_guacu_$(date +\%Y\%m\%d).db'"

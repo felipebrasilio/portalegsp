@@ -1,0 +1,32 @@
+name: Keep-Alive Portal Render (Anti-Hibernação 24h)
+
+on:
+  schedule:
+    # Ping a cada 5 minutos (compensa atrasos/jitter do GitHub Actions para nunca passar de 15 min sem tráfego)
+    # 720h/mês permanece dentro das 750h gratuitas do Render Free
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive-portalegsp
+  cancel-in-progress: true
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /api/health no Render
+        run: |
+          HTTP_CODE=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 60 "https://portalegsp.onrender.com/api/health")
+          echo "HTTP_CODE=$HTTP_CODE"
+          cat /tmp/health.json | head -c 300
+          echo ""
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Aviso: /api/health respondeu HTTP $HTTP_CODE"
+            exit 1
+          fi
+

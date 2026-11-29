@@ -1,0 +1,67 @@
+/**
+ * Catálogo oficial completo de bairros, distritos e loteamentos de Embu-Guaçu/SP
+ * (IBGE 3515103 · Faixa geral de CEP Correios 06900-001 a 06949-999),
+ * ordenado alfabeticamente (pt-BR).
+ */
+
+export interface OfficialNeighborhood {
+  name: string;
+  cepRange: string;
+}
+
+export const ALL_EMBU_GUACU_NEIGHBORHOODS: OfficialNeighborhood[] = [
+  { name: "Área Rural de Embu-Guaçu", cepRange: "06934-899" },
+  { name: "Bairro dos Borges", cepRange: "06917-010 a 06919-820" },
+  { name: "Boa Vista", cepRange: "06901-105 a 06901-160" },
+  { name: "Bonanza", cepRange: "06902-525 a 06902-735" },
+  { name: "Califórnia", cepRange: "06921-405 a 06921-820" },
+  { name: "Centro", cepRange: "06900-050 a 06900-972" },
+  { name: "Chácara dos Amigos", cepRange: "06909-050 a 06909-720" },
+  { name: "Chácara Flórida", cepRange: "06902-020 a 06902-285" },
+  { name: "Chácara Havaí", cepRange: "06900-001 a 06949-999" },
+  { name: "Cipó-Guaçu (Centro-Cipó)", cepRange: "06929-010 a 06929-970" },
+  { name: "Cipozinho", cepRange: "06931-530 a 06931-870" },
+  { name: "Colibris", cepRange: "06911-020 a 06911-375" },
+  { name: "Congonhal", cepRange: "06915-020 a 06916-420" },
+  { name: "Fazenda da Ilha (Interlagos Sul)", cepRange: "06905-040 a 06905-830" },
+  { name: "Filipinho", cepRange: "06911-605 a 06912-180" },
+  { name: "Flamingo", cepRange: "06910-520 a 06910-840" },
+  { name: "Gramado", cepRange: "06900-001 a 06949-999" },
+  { name: "Granjinha", cepRange: "06931-020 a 06931-320" },
+  { name: "Itararé (Parque Itararé)", cepRange: "06907-100 a 06911-520" },
+  { name: "Itororó", cepRange: "06933-010 a 06933-890" },
+  { name: "Jardim Boa Vista", cepRange: "06901-105 a 06901-160" },
+  { name: "Jardim Brasil", cepRange: "06900-505 a 06900-535" },
+  { name: "Jardim Campestre", cepRange: "06930-010 a 06930-530" },
+  { name: "Jardim das Pacas", cepRange: "06901-410 a 06901-660" },
+  { name: "Jardim Emília", cepRange: "06900-280 a 06900-470" },
+  { name: "Jardim Progresso", cepRange: "06900-001 a 06949-999" },
+  { name: "Jardim Santa Lúcia", cepRange: "06900-001 a 06949-999" },
+  { name: "Jardim São Paulo", cepRange: "06901-005 a 06901-065" },
+  { name: "Martins Fontes", cepRange: "06900-001 a 06949-999" },
+  { name: "Mombaça", cepRange: "06900-001 a 06949-999" },
+  { name: "Paiol Velho", cepRange: "06900-001 a 06949-999" },
+  { name: "Parque Alvorada", cepRange: "06900-001 a 06949-999" },
+  { name: "Parque Boa Vista", cepRange: "06920-010 a 06920-420" },
+  { name: "Parque Imperial", cepRange: "06900-001 a 06949-999" },
+  { name: "Parque Industrial", cepRange: "06901-210 a 06901-350" },
+  { name: "Parque Santa Rosa", cepRange: "06907-550 a 06907-800" },
+  { name: "Parque São Paulo", cepRange: "06928-230 a 06928-865" },
+  { name: "Paulistinha", cepRange: "06900-001 a 06949-999" },
+  { name: "Ponte Alta", cepRange: "06900-001 a 06949-999" },
+  { name: "Recanto das Vertentes", cepRange: "06900-001 a 06949-999" },
+  { name: "Recanto dos Pássaros", cepRange: "06900-001 a 06949-999" },
+  { name: "Recanto Lagoa Grande", cepRange: "06903-050 a 06903-425" },
+  { name: "Recreio (Parque Recreio)", cepRange: "06929-370" },
+  { name: "Santa Rita", cepRange: "06900-001 a 06949-999" },
+  { name: "Sapateiro", cepRange: "06900-001 a 06949-999" },
+  { name: "Sol Nascente", cepRange: "06900-001 a 06949-999" },
+  { name: "Val Flor", cepRange: "06900-001 a 06949-999" },
+  { name: "Vale das Fontes", cepRange: "06900-001 a 06949-999" },
+  { name: "Vale Florido", cepRange: "06900-001 a 06949-999" },
+  { name: "Vale Tranquilo", cepRange: "06900-001 a 06949-999" },
+  { name: "Vila Cristina", cepRange: "06900-001 a 06949-999" },
+  { name: "Vila Louro", cepRange: "06900-001 a 06949-999" },
+  { name: "Vila Santista", cepRange: "06900-001 a 06949-999" },
+  { name: "Vila Schunck", cepRange: "06900-001 a 06949-999" },
+].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));

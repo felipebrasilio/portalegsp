@@ -1,0 +1,123 @@
+name: Atualização Automática Diária 00h00 BRT (Embu-Guaçu)
+
+on:
+  schedule:
+    # 03:00 UTC = 00:00 Horário de Brasília (BRT, UTC-3) — todos os dias
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etl-daily-embu-guacu
+  cancel-in-progress: false
+
+jobs:
+  collect-validate-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout seguro do repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend-etl/requirements.txt
+
+      - name: Instalar dependências do coletor oficial
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend-etl/requirements.txt
+
+      - name: Snapshot prévio de segurança (para portão de não-regressão)
+        run: |
+          cp database/embu_guacu.db /tmp/embu_guacu_before.db
+          python - << 'EOF'
+          import json, sqlite3
+          con = sqlite3.connect("/tmp/embu_guacu_before.db")
+          counts = {}
+          for t in [
+              "politician_history",
+              "municipal_laws",
+              "legislative_matters",
+              "municipal_transfers",
+              "municipal_contracts_tcesp",
+              "municipal_expenses_tcesp",
+              "company_partner",
+              "audit_manifest",
+          ]:
+              counts[t] = con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+          con.close()
+          with open("/tmp/before_counts.json", "w", encoding="utf-8") as f:
+              json.dump(counts, f)
+          print("Snapshot prévio:", counts)
+          EOF
+
+      - name: Executar varredura oficial das 00h00 (TSE, SAPL, Transferegov, PNCP, TCE-SP, QSA RFB, Red Flags)
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python backend-etl/scheduler/run_pipeline.py --trigger midnight_auto --skip-vacuum
+
+      - name: Portão de Qualidade, Integridade SQLite e Não-Regressão
+        run: |
+          python - << 'EOF'
+          import json, shutil, sqlite3, sys
+
+          with open("/tmp/before_counts.json", "r", encoding="utf-8") as f:
+              before = json.load(f)
+
+          con = sqlite3.connect("database/embu_guacu.db")
+          integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
+          fk_errors = len(con.execute("PRAGMA foreign_key_check").fetchall())
+          if integrity != "ok" or fk_errors != 0:
+              print(f"ERRO CRÍTICO DE INTEGRIDADE: integrity={integrity}, fk_errors={fk_errors}")
+              con.close()
+              shutil.copy2("/tmp/embu_guacu_before.db", "database/embu_guacu.db")
+              sys.exit(1)
+
+          after = {}
+          for t, old_val in before.items():
+              new_val = con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+              after[t] = new_val
+              if new_val < old_val:
+                  print(f"REGRESSÃO DETECTADA em {t}: antes={old_val}, depois={new_val}. Abortando publicação!")
+                  con.close()
+                  shutil.copy2("/tmp/embu_guacu_before.db", "database/embu_guacu.db")
+                  sys.exit(1)
+
+          # Garante banco público sem registros residuais de denúncias e sem arquivos WAL soltos
+          con.execute("DELETE FROM whistleblower_submissions")
+          con.commit()
+          con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+          con.execute("VACUUM")
+          con.execute("ANALYZE")
+          con.close()
+
+          deltas = {k: after[k] - before[k] for k in before}
+          print("Validação APROVADA! Contagens atuais:", after)
+          print("Novos registros detectados:", deltas)
+          EOF
+          rm -f database/embu_guacu.db-wal database/embu_guacu.db-shm
+
+      - name: Publicar banco atualizado (dispara auto-deploy no Render)
+        run: |
+          git config user.name "Portal Transparência Bot (00h00)"
+          git config user.email "bot@portalegsp.local"
+          git add database/embu_guacu.db
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração binária no banco nesta varredura."
+          else
+            DAY_BRT=$(TZ="America/Sao_Paulo" date +"%Y-%m-%d %H:%M BRT")
+            git commit -m "chore(etl): atualização automática diária 00h00 (${DAY_BRT})"
+            git pull --rebase --autostash origin main
+            git push origin HEAD:main
+          fi
+

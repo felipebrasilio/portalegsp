@@ -1,0 +1,51 @@
+name: ETL Sync - Embu-Guaçu Transparência
+
+on:
+  schedule:
+    # Execução diária exatamente às 00:00 BRT (03:00 UTC)
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      pncp_years:
+        description: "Anos para coleta no PNCP (separados por espaço)"
+        required: false
+        default: "2024 2025 2026"
+
+jobs:
+  collect-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências ETL
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend-etl/requirements.txt
+
+      - name: Executar Pipeline de Coleta e Auditoria SHA-256
+        env:
+          EG_DB_PATH: ${{ github.workspace }}/database/embu_guacu.db
+          ETL_RAW_CACHE_DIR: ${{ github.workspace }}/database/raw_cache
+        run: |
+          python -u backend-etl/filter_elosys_eg.py --keep-existing || true
+          python -u backend-etl/scheduler/run_pipeline.py --years ${{ github.event.inputs.pncp_years || '2024 2025 2026' }}
+
+      - name: Executar Suíte de Validação de Integridade
+        run: |
+          python -u backend-etl/tests/test_phase3_collectors.py
+
+      - name: Publicar Artefato de Auditoria (Manifesto & Banco)
+        uses: actions/upload-artifact@v4
+        with:
+          name: embu-guacu-db-audit
+          path: |
+            database/embu_guacu.db
+            database/raw_cache/last_pipeline_run.json
+          retention-days: 14
+
